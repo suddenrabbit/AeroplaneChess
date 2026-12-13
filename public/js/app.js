@@ -70,9 +70,22 @@ function update(){
     if(!$('result').open)$('result').showModal();
   }
 }
+function preventCartoonZoom(life){
+  // Safari exposes trackpad and pinch zoom through gesture events.
+  for(const event of ['gesturestart','gesturechange']){
+    life.listen(document,event,e=>e.preventDefault(),{passive:false});
+  }
+  life.listen(document,'wheel',e=>{
+    if(e.ctrlKey||e.metaKey)e.preventDefault();
+  },{passive:false});
+  life.listen(document,'keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&['+','=','-','0'].includes(e.key))e.preventDefault();
+  });
+}
 async function start({auto=false,replace=false}={}){
   if(cfg.types.filter(t=>t!=='off').length<2){showSetup();return;}
   stop();const life=new Lifetime();session=life;const id=themeId,t=themes[id];
+  if(id==='cartoon')preventCartoonZoom(life);
   const q=configQuery(id,cfg);if(auto)q.set('auto','1');setURL('/?'+q+'#play',replace);
   page('game');$('loading').hidden=false;$('players').replaceChildren();$('hint').textContent='';$('pickPanel').replaceChildren();
   $('viewControls').hidden=id!=='acrylic';$('tipText').textContent=`掷 6 才能${t.launch}。正常行走停在本色格，额外前进 4 格。`;
