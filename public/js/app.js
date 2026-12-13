@@ -47,6 +47,7 @@ function renderSeats(){
 $('testButton').onclick=()=>{cfg.test=!cfg.test;setURL(urlForSetup(),true);renderSeats();};
 $('themeCards').innerHTML=Object.entries(themes).map(([id,t],i)=>`<button class="card" data-theme="${id}"><div class="preview">${id==='acrylic'?'<img src="./previews/acrylic.png" alt="太空背景下的亚克力棋盘与飞机">':boardSVG(true)+'<div class="characters">'+[0,1,2,3].map(portrait).join('')+'</div>'}</div><div class="cardcopy"><h2>${t.name}<span>0${i+1} / ${i?'PICNIC':'SPACE'}</span></h2><p>${t.subtitle}</p><div class="action">选择 ${t.name}<span>设置座位 →</span></div></div></button>`).join('');
 $('themeCards').querySelectorAll('button').forEach(b=>b.onclick=()=>selectTheme(b.dataset.theme));
+$('installHelp').hidden=navigator.standalone!==false||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 
 function diceSVG(value){
   const points={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
