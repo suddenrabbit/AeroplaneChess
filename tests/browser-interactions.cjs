@@ -25,4 +25,32 @@ const summary=await page.evaluate(async()=>{
  }
  return results;
 });assert.equal(summary[0],summary[1]);assert.deepEqual(errors,[]);console.log('4 independent stacked selections and real-time boost/cross/collision animations passed');
+
+for(const theme of ['cartoon','acrylic']){
+ const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await mobile.goto((process.env.TEST_BASE_URL||'http://127.0.0.1:8107')+`/?theme=${theme}&t=h,h,o,o&test=1`);
+  const touchAction=selector=>mobile.locator(selector).evaluate(el=>getComputedStyle(el).touchAction);
+  assert.equal(await touchAction('body'),'auto');
+  await mobile.locator('#startButton').tap();
+  await mobile.waitForFunction(()=>document.querySelector('#loading').hidden);
+  assert.equal(await touchAction('body'),'manipulation');
+  if(theme==='acrylic')assert.equal(await touchAction('#scene'),'none');
+
+  const dice=mobile.locator('#diceFace');
+  await dice.scrollIntoViewIfNeeded();
+  const {x,y,width,height}=await dice.boundingBox();
+  const viewportScale=()=>mobile.evaluate(()=>visualViewport.scale);
+  const scale=await viewportScale();
+  await mobile.touchscreen.tap(x+width/2,y+height/2);
+  await mobile.touchscreen.tap(x+width/2,y+height/2);
+  await mobile.waitForTimeout(400);
+  assert.equal(await viewportScale(),scale,`${theme} HUD double tap does not zoom the page`);
+
+  await mobile.locator('#rollButton').tap();
+  await mobile.locator('#pickPanel button').first().tap();
+  await mobile.waitForSelector('.player .state-pips .track');
+ }finally{await mobile.close();}
+}
+console.log('Mobile double-tap and tap-to-play checks passed in both themes');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});
